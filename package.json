@@ -1,0 +1,16 @@
+{
+  "name": "spoken-english-practice-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Based Spoken English Practice Assistant using ElevenLabs Conversational AI and OpenAI ChatGPT API",
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,magenta \"npm.cmd run dev --prefix server\" \"npm.cmd run dev --prefix client\"",
+    "build": "npm.cmd run build --prefix server && npm.cmd run build --prefix client",
+    "render-build": "npm install --prefix server && npm install --prefix client && npm run build --prefix server && npm run build --prefix client",
+    "start": "node server/dist/index.js",
+    "test": "npm.cmd test --prefix server && npm.cmd test --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
