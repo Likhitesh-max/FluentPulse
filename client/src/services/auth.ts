@@ -1,7 +1,11 @@
+import type { CefrLevel } from '../types';
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  targetLevel?: CefrLevel;
+  learningGoal?: string;
   createdAt: string;
 }
 
@@ -34,6 +38,8 @@ export function signUpUser(params: {
   name: string;
   email: string;
   password: string;
+  targetLevel?: CefrLevel;
+  learningGoal?: string;
 }): AuthUser {
   const email = params.email.trim().toLowerCase();
   const name = params.name.trim();
@@ -51,6 +57,8 @@ export function signUpUser(params: {
     name,
     email,
     password: params.password,
+    targetLevel: params.targetLevel,
+    learningGoal: params.learningGoal?.trim() || undefined,
     createdAt: new Date().toISOString(),
   };
 
@@ -59,6 +67,8 @@ export function signUpUser(params: {
     id: newAccount.id,
     name: newAccount.name,
     email: newAccount.email,
+    targetLevel: newAccount.targetLevel,
+    learningGoal: newAccount.learningGoal,
     createdAt: newAccount.createdAt,
   };
 }
@@ -75,6 +85,8 @@ export function loginUser(params: { email: string; password: string }): AuthUser
     id: match.id,
     name: match.name,
     email: match.email,
+    targetLevel: match.targetLevel,
+    learningGoal: match.learningGoal,
     createdAt: match.createdAt,
   };
   localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));

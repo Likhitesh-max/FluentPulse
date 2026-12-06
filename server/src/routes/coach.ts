@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import OpenAI from 'openai';
 import { z } from 'zod';
 
@@ -20,6 +20,7 @@ const HintRequestSchema = z.object({
 });
 
 const ChatTurnRequestSchema = z.object({
+  userName: z.string().optional(),
   scenarioTitle: z.string().min(1),
   scenarioPrompt: z.string().min(1),
   level: z.enum(['A1-A2', 'B1-B2', 'C1-C2']),
@@ -69,10 +70,24 @@ export interface ResolvedAiClient {
   client: OpenAI | null;
 }
 
-export function resolveAiClient(): ResolvedAiClient {
-  const groqKey = process.env.GROQ_API_KEY?.trim();
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
-  const explicitProvider = process.env.AI_PROVIDER?.trim().toLowerCase();
+export function resolveAiClient(overrides?: {
+  providerHeader?: string;
+  apiKeyHeader?: string;
+}): ResolvedAiClient {
+  const headerProvider = overrides?.providerHeader?.trim().toLowerCase();
+  const headerKey = overrides?.apiKeyHeader?.trim();
+
+  if (headerProvider === 'demo') {
+    return { provider: 'demo', model: 'demo', client: null };
+  }
+
+  const groqKey =
+    (headerProvider === 'groq' && headerKey) || process.env.GROQ_API_KEY?.trim();
+  const geminiKey =
+    (headerProvider === 'gemini' && headerKey) || process.env.GEMINI_API_KEY?.trim();
+  const explicitProvider =
+    (headerProvider === 'groq' || headerProvider === 'gemini' ? headerProvider : undefined) ||
+    process.env.AI_PROVIDER?.trim().toLowerCase();
   const modelOverride = process.env.AI_MODEL?.trim();
 
   const pick = (provider: 'groq' | 'gemini'): ResolvedAiClient | null => {
@@ -164,11 +179,23 @@ function buildDemoReport(transcript: Array<{ speaker: string; text: string }>) {
   };
 }
 
-export function createCoachRouter(clientFactory: () => ResolvedAiClient = resolveAiClient): Router {
+export function createCoachRouter(
+  clientFactory: (overrides?: {
+    providerHeader?: string;
+    apiKeyHeader?: string;
+  }) => ResolvedAiClient = resolveAiClient
+): Router {
   const router = Router();
 
-  router.get('/status', (_req, res) => {
-    const resolved = clientFactory();
+  const getOverrides = (req: express.Request) => ({
+    providerHeader:
+      typeof req.headers['x-ai-provider'] === 'string' ? req.headers['x-ai-provider'] : undefined,
+    apiKeyHeader:
+      typeof req.headers['x-ai-key'] === 'string' ? req.headers['x-ai-key'] : undefined,
+  });
+
+  router.get('/status', (req, res) => {
+    const resolved = clientFactory(getOverrides(req));
     res.json({
       configured: Boolean(resolved.client),
       provider: resolved.provider,
@@ -198,7 +225,7 @@ export function createCoachRouter(clientFactory: () => ResolvedAiClient = resolv
       return;
     }
 
-    const { client, model } = clientFactory();
+    const { client, model } = clientFactory(getOverrides(req));
     if (!client) {
       res.json(buildDemoReport(transcript));
       return;
@@ -256,7 +283,7 @@ export function createCoachRouter(clientFactory: () => ResolvedAiClient = resolv
     }
 
     const { scenarioTitle, level, recentTurns } = parsed.data;
-    const { client, model } = clientFactory();
+    const { client, model } = clientFactory(getOverrides(req));
 
     if (!client) {
       res.json({
@@ -319,8 +346,8 @@ export function createCoachRouter(clientFactory: () => ResolvedAiClient = resolv
       return;
     }
 
-    const { scenarioTitle, scenarioPrompt, level, history, userMessage } = parsed.data;
-    const { client, model } = clientFactory();
+    const { userName, scenarioTitle, scenarioPrompt, level, history, userMessage } = parsed.data;
+    const { client, model } = clientFactory(getOverrides(req));
 
     if (!client) {
       res.json({
@@ -332,10 +359,10 @@ export function createCoachRouter(clientFactory: () => ResolvedAiClient = resolv
 
     const levelGuidance =
       level === 'A1-A2'
-        ? 'Speak in very short, simple, easy-to-follow sentences (6-10 words each). Use basic everyday vocabulary, avoid idioms or complex clauses, and be warm and patient.'
+        ? 'Use very basic, beginner-friendly English fluency: short 5-8 word sentences, common everyday words only, zero idioms, zero phrasal verbs, and simple direct questions.'
         : level === 'B1-B2'
-          ? 'Speak in clear, natural everyday sentences (10-16 words). Use common conversational expressions and moderate detail.'
-          : 'Speak with natural, fluent C1-C2 nuance, rich vocabulary, and occasional native idioms.';
+          ? 'Use intermediate conversational English fluency: clear 10-15 word sentences, natural everyday expressions, and moderate detail.'
+          : 'Use advanced native-level English fluency: rich nuanced vocabulary, natural idioms, and thought-provoking follow-up questions.';
 
     try {
       const completion = await client.chat.completions.create({
@@ -344,7 +371,7 @@ export function createCoachRouter(clientFactory: () => ResolvedAiClient = resolv
           {
             role: 'system',
             content:
-              `You are an engaging spoken English conversation partner for a CEFR ${level} learner. ` +
+              `You are an engaging spoken English conversation partner for a CEFR ${level} learner${userName ? ` named ${userName}` : ''}. ` +
               `Scenario: ${scenarioTitle}. ${scenarioPrompt} ` +
               `${levelGuidance} ` +
               `Keep responses concise (1-3 spoken sentences) and end with one clear follow-up question to keep the learner speaking.`,

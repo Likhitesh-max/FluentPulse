@@ -1,11 +1,14 @@
 import {
   BarChart3,
   Bookmark,
+  Check,
+  ChevronDown,
+  Download,
   Headphones,
   Home,
   Loader2,
-  LogOut,
   Mic,
+  RotateCcw,
   Settings,
   User,
   X,
@@ -17,7 +20,13 @@ import { ProgressDashboard } from './components/ProgressDashboard';
 import { ScenarioSelector } from './components/ScenarioSelector';
 import { VoiceSession } from './components/VoiceSession';
 import { SCENARIOS } from './data/scenarios';
-import { analyzeConversation, fetchBackendStatus } from './services/api';
+import {
+  analyzeConversation,
+  fetchBackendStatus,
+  loadAiSettings,
+  saveAiSettings,
+  type AiEngineSettings,
+} from './services/api';
 import { getCurrentUser, logoutUser, type AuthUser } from './services/auth';
 import {
   addSavedPhrase,
@@ -45,7 +54,13 @@ export function App() {
   const [stage, setStage] = useState<PracticeStage>('select');
   const [selectedScenario, setSelectedScenario] = useState<Scenario>(SCENARIOS[0]);
   const [customTopic, setCustomTopic] = useState<string | undefined>(undefined);
-  const [selectedLevel, setSelectedLevel] = useState<CefrLevel>('B1-B2');
+  const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(
+    () => getCurrentUser()?.targetLevel || 'B1-B2'
+  );
+
+  const [aiSettings, setAiSettings] = useState<AiEngineSettings>(() => loadAiSettings());
+  const [draftAiSettings, setDraftAiSettings] = useState<AiEngineSettings>(() => loadAiSettings());
+  const [providerMenuOpen, setProviderMenuOpen] = useState(false);
 
   const [backendStatus, setBackendStatus] = useState<BackendStatus>({
     fishAudioConfigured: false,
@@ -133,18 +148,70 @@ export function App() {
     setUser(null);
   };
 
+  const handleExportJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      user: { name: user.name, email: user.email, targetLevel: selectedLevel },
+      sessions,
+      savedPhrases,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fluentpulse-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported sessions & vocabulary JSON');
+  };
+
+  const handleResetDemo = () => {
+    localStorage.removeItem('fluentpulse_sessions_v1');
+    localStorage.removeItem('fluentpulse_phrases_v1');
+    setSessions([]);
+    setSavedPhrases([]);
+    setCurrentReport(null);
+    setProfileMenuOpen(false);
+    showToast('Cleared local practice history');
+  };
+
+  const handleSaveAiSettings = () => {
+    saveAiSettings(draftAiSettings);
+    setAiSettings(draftAiSettings);
+    setActiveModal(null);
+    setProviderMenuOpen(false);
+    fetchBackendStatus()
+      .then((status) => {
+        setBackendStatus(status);
+        showToast(`AI Engine updated: ${status.aiProvider.toUpperCase()}`);
+      })
+      .catch(() => {
+        showToast('Saved AI settings');
+      });
+  };
+
+  const liveModelLabel =
+    backendStatus.aiProvider === 'groq'
+      ? `Groq AI (${backendStatus.openaiModel})`
+      : backendStatus.aiProvider === 'gemini'
+        ? `Gemini (${backendStatus.openaiModel})`
+        : 'Demo Coach (Offline)';
+
   return (
     <div className="min-h-screen bg-[#E6DAC4] text-stone-900">
       {/* Floating Pill Navbar inside a half-blurred rounded outer bar */}
       <header className="sticky top-0 z-30 px-4 pt-4">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-[2rem] border-2 border-[#6E4F33]/70 bg-[#EDE2CF]/55 px-3.5 py-2 shadow-md backdrop-blur-md">
           {/* Brand Pill */}
-          <div className="flex items-center gap-2.5 rounded-full border-2 border-[#6E4F33] bg-[#F5EDE0]/95 px-3.5 py-1.5 shadow-sm backdrop-blur-xl">
+          <div className="flex items-center gap-2 rounded-full border-2 border-[#6E4F33] bg-[#F5EDE0]/95 px-3.5 py-1.5 shadow-sm backdrop-blur-xl">
             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3E2A19] text-[#F5EDE0]">
               <Headphones className="h-3.5 w-3.5" />
             </div>
             <span className="text-sm font-semibold tracking-tight text-[#2B1C10]">
               FluentPulse
+            </span>
+            <span className="rounded-md bg-[#3E2A19] px-1.5 py-0.5 text-[10px] font-bold text-[#F5EDE0]">
+              AI
             </span>
           </div>
 
@@ -208,26 +275,61 @@ export function App() {
             </button>
           </nav>
 
-          {/* Right Profile Dropdown */}
-          <div className="relative" ref={profileMenuRef}>
+          {/* Right AI Settings & Profile Dropdown */}
+          <div className="relative flex items-center gap-2" ref={profileMenuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setDraftAiSettings(aiSettings);
+                setProviderMenuOpen(false);
+                setActiveModal('settings');
+              }}
+              className="hidden items-center gap-1.5 rounded-full border-2 border-[#6E4F33] bg-[#F5EDE0]/95 px-3 py-1.5 text-xs font-semibold text-[#2B1C10] shadow-sm transition hover:bg-[#E5D7C0] sm:inline-flex"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              <span>AI Settings</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setProfileMenuOpen((open) => !open)}
               aria-expanded={profileMenuOpen}
               aria-label="Open profile menu"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CEC0] bg-sky-600 text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#6E4F33] bg-sky-600 text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
             >
               <User className="h-4 w-4" />
             </button>
 
             {profileMenuOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#D8CEC0] bg-white p-1.5 shadow-xl shadow-stone-900/10">
-                <div className="border-b border-[#EFE8DC] px-3 py-2">
-                  <div className="truncate text-sm font-semibold text-stone-900">{user.name}</div>
-                  <div className="truncate text-xs text-stone-500">{user.email}</div>
+              <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl border-2 border-[#6E4F33] bg-[#FAF5EC] p-2 shadow-xl shadow-stone-900/15">
+                <div className="flex items-center justify-between rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-stone-900">{user.name}</div>
+                    <div className="truncate text-xs text-stone-500">{user.email}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="ml-2 shrink-0 text-xs font-semibold text-rose-600 hover:underline"
+                  >
+                    Sign Out
+                  </button>
                 </div>
 
-                <div className="py-1">
+                {/* Live AI Model Status Card */}
+                <div className="mt-2 flex items-center gap-2 rounded-xl border border-[#D8CEC0] bg-white px-3 py-2 text-xs font-semibold text-stone-800">
+                  <span
+                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                      backendStatus.openaiConfigured ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  />
+                  <span className="truncate">{liveModelLabel}</span>
+                </div>
+
+                <div className="mt-1.5 space-y-0.5">
                   <a
                     href="#profile"
                     onClick={(e) => {
@@ -235,7 +337,7 @@ export function App() {
                       setProfileMenuOpen(false);
                       setActiveModal('profile');
                     }}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-[#F5EFE6] hover:text-stone-900"
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-[#EDE2CF] hover:text-stone-900"
                   >
                     <User className="h-4 w-4 text-stone-500" />
                     <span>Profile</span>
@@ -246,28 +348,34 @@ export function App() {
                     onClick={(e) => {
                       e.preventDefault();
                       setProfileMenuOpen(false);
+                      setDraftAiSettings(aiSettings);
+                      setProviderMenuOpen(false);
                       setActiveModal('settings');
                     }}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-[#F5EFE6] hover:text-stone-900"
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-[#EDE2CF] hover:text-stone-900"
                   >
                     <Settings className="h-4 w-4 text-stone-500" />
-                    <span>Settings</span>
+                    <span>AI Settings</span>
                   </a>
                 </div>
 
-                <div className="border-t border-[#EFE8DC] pt-1">
-                  <a
-                    href="#logout"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setProfileMenuOpen(false);
-                      handleLogout();
-                    }}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                <div className="mt-1.5 flex items-center justify-between border-t border-[#DFD6C7] pt-2 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-stone-700 hover:bg-[#EDE2CF]"
                   >
-                    <LogOut className="h-4 w-4" />
-                    <span>Logout</span>
-                  </a>
+                    <Download className="h-3.5 w-3.5" />
+                    Export JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetDemo}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-rose-600 hover:bg-rose-50"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset Demo
+                  </button>
                 </div>
               </div>
             )}
@@ -331,7 +439,7 @@ export function App() {
           <div className="w-full max-w-md rounded-3xl border border-[#D8CEC0] bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
               <h3 className="text-base font-semibold text-stone-900">
-                {activeModal === 'profile' ? 'Learner Profile' : 'Practice Settings'}
+                {activeModal === 'profile' ? 'Learner Profile' : 'AI Engine Settings'}
               </h3>
               <button
                 type="button"
@@ -353,28 +461,106 @@ export function App() {
                   <div className="text-xs text-stone-500">Email</div>
                   <div className="font-semibold text-stone-900">{user.email}</div>
                 </div>
+                {user.learningGoal && (
+                  <div className="rounded-2xl border border-[#EAE2D6] bg-[#FAF7F2] p-3.5">
+                    <div className="text-xs text-stone-500">Learning Goal</div>
+                    <div className="font-semibold text-stone-900">{user.learningGoal}</div>
+                  </div>
+                )}
                 <div className="rounded-2xl border border-[#EAE2D6] bg-[#FAF7F2] p-3.5">
                   <div className="text-xs text-stone-500">Completed Sessions</div>
                   <div className="font-semibold text-stone-900">{sessions.length}</div>
                 </div>
               </div>
             ) : (
-              <div className="mt-4 space-y-3 text-sm">
-                <div className="rounded-2xl border border-[#EAE2D6] bg-[#FAF7F2] p-3.5">
-                  <div className="text-xs text-stone-500">AI Coaching Engine</div>
-                  <div className="font-semibold text-stone-900">
-                    {backendStatus.aiProvider.toUpperCase()} ({backendStatus.openaiModel})
-                  </div>
+              <div className="mt-4 space-y-4 text-sm">
+                <p className="text-xs leading-relaxed text-stone-600">
+                  By default, FluentPulse uses the built-in server AI engine (Groq + Fish Audio).
+                  Switch providers or optionally provide your own API key (stored locally in your browser).
+                </p>
+
+                <div className="relative">
+                  <label className="mb-1 block text-xs font-semibold text-stone-600">
+                    AI Provider
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setProviderMenuOpen((o) => !o)}
+                    className="flex w-full items-center justify-between rounded-xl border-2 border-[#7A593A] bg-[#FAF7F2] px-3.5 py-2.5 text-left text-sm font-medium text-stone-900"
+                  >
+                    <span>
+                      {draftAiSettings.provider === 'auto'
+                        ? 'Server Default (Groq AI · gpt-oss-20b)'
+                        : draftAiSettings.provider === 'groq'
+                          ? 'Groq AI (openai/gpt-oss-20b)'
+                          : draftAiSettings.provider === 'gemini'
+                            ? 'Google Gemini (gemini-2.5-flash)'
+                            : 'Demo Coach (Built-in, Offline)'}
+                    </span>
+                    <ChevronDown className="h-4 w-4 text-stone-500" />
+                  </button>
+
+                  {providerMenuOpen && (
+                    <div className="absolute left-0 right-0 z-30 mt-1.5 rounded-2xl border-2 border-[#6E4F33] bg-white p-1.5 shadow-xl">
+                      {[
+                        { id: 'auto' as const, label: 'Server Default (Groq AI · gpt-oss-20b)' },
+                        { id: 'groq' as const, label: 'Groq AI (openai/gpt-oss-20b)' },
+                        { id: 'gemini' as const, label: 'Google Gemini (gemini-2.5-flash)' },
+                        { id: 'demo' as const, label: 'Demo Coach (Built-in, Offline)' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setDraftAiSettings((s) => ({ ...s, provider: opt.id }));
+                            setProviderMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                            draftAiSettings.provider === opt.id
+                              ? 'bg-[#F5EFE6] text-stone-900'
+                              : 'text-stone-700 hover:bg-[#F5EFE6]'
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          {draftAiSettings.provider === opt.id && (
+                            <Check className="h-3.5 w-3.5 text-[#3E2A19]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div className="rounded-2xl border border-[#EAE2D6] bg-[#FAF7F2] p-3.5">
-                  <div className="text-xs text-stone-500">Voice Synthesis</div>
-                  <div className="font-semibold text-stone-900">
-                    {backendStatus.fishAudioConfigured ? 'Fish Audio (s2.1-pro-free)' : 'Browser Speech'}
-                  </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-stone-600">
+                    API Key (Optional Override)
+                  </label>
+                  <input
+                    type="password"
+                    value={draftAiSettings.apiKey}
+                    onChange={(e) =>
+                      setDraftAiSettings((s) => ({ ...s, apiKey: e.target.value }))
+                    }
+                    placeholder="gsk_... or AQ..."
+                    className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                  />
                 </div>
-                <div className="rounded-2xl border border-[#EAE2D6] bg-[#FAF7F2] p-3.5">
-                  <div className="text-xs text-stone-500">Target Level</div>
-                  <div className="font-semibold text-stone-900">{selectedLevel}</div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal(null)}
+                    className="rounded-xl border border-[#D8CEC0] px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-[#F5EFE6]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveAiSettings}
+                    className="rounded-xl bg-[#3E2A19] px-4 py-2 text-xs font-semibold text-[#F5EDE0] hover:bg-[#2B1C10]"
+                  >
+                    Save Settings
+                  </button>
                 </div>
               </div>
             )}

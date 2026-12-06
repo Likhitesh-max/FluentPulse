@@ -362,14 +362,13 @@ function FishAndGroqSession({
 
   const speakWithBrowserFallback = (
     text: string,
-    lang: 'en-US' | 'en-GB' = 'en-US',
-    rate = selectedVoiceRef.current.rate
+    lang: 'en-US' | 'en-GB' = 'en-US'
   ) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
-    utterance.rate = rate;
+    utterance.rate = 1.0;
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
@@ -383,19 +382,19 @@ function FishAndGroqSession({
     const activeVoice = selectedVoiceRef.current;
 
     if (activeVoice.engine !== 'fish' || !fishAudioConfigured) {
-      speakWithBrowserFallback(text, activeVoice.lang, activeVoice.rate);
+      speakWithBrowserFallback(text, activeVoice.lang);
       return;
     }
 
     try {
-      const blob = await synthesizeSpeech(text, activeVoice.rate);
+      const blob = await synthesizeSpeech(text);
       if (requestId !== speakRequestIdRef.current) return;
 
       const url = URL.createObjectURL(blob);
       objectUrlRef.current = url;
 
       const audio = new Audio(url);
-      audio.playbackRate = activeVoice.rate;
+      audio.playbackRate = 1.0;
       audioRef.current = audio;
 
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -480,6 +479,7 @@ function FishAndGroqSession({
 
     try {
       const res = await sendFallbackTurn({
+        userName: firstName,
         scenarioTitle: effectiveTitle,
         scenarioPrompt: effectivePrompt,
         level,

@@ -7,12 +7,37 @@ import type {
 } from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
+const AI_SETTINGS_KEY = 'fluentpulse_ai_settings_v1';
+
+export interface AiEngineSettings {
+  provider: 'auto' | 'groq' | 'gemini' | 'demo';
+  apiKey: string;
+}
+
+export function loadAiSettings(): AiEngineSettings {
+  try {
+    const raw = localStorage.getItem(AI_SETTINGS_KEY);
+    return raw ? (JSON.parse(raw) as AiEngineSettings) : { provider: 'auto', apiKey: '' };
+  } catch {
+    return { provider: 'auto', apiKey: '' };
+  }
+}
+
+export function saveAiSettings(settings: AiEngineSettings): void {
+  localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(settings));
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const ai = loadAiSettings();
+  const extraHeaders: Record<string, string> = {};
+  if (ai.provider !== 'auto') extraHeaders['x-ai-provider'] = ai.provider;
+  if (ai.apiKey.trim()) extraHeaders['x-ai-key'] = ai.apiKey.trim();
+
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
+      ...extraHeaders,
       ...(init?.headers || {}),
     },
   });
@@ -113,6 +138,7 @@ export async function fetchHintSuggestions(params: {
 }
 
 export async function sendFallbackTurn(params: {
+  userName?: string;
   scenarioTitle: string;
   scenarioPrompt: string;
   level: CefrLevel;
@@ -122,6 +148,7 @@ export async function sendFallbackTurn(params: {
   return requestJson('/api/coach/turn', {
     method: 'POST',
     body: JSON.stringify({
+      userName: params.userName,
       scenarioTitle: params.scenarioTitle,
       scenarioPrompt: params.scenarioPrompt,
       level: params.level,

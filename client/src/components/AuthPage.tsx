@@ -1,6 +1,7 @@
-import { ArrowRight, Eye, EyeOff, Headphones, Lock, Mail, Sparkles, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Headphones, Lock, Mail, Sparkles, Target, User } from 'lucide-react';
 import { useState } from 'react';
 import { loginAsGuest, loginUser, signUpUser, type AuthUser } from '../services/auth';
+import type { CefrLevel } from '../types';
 
 interface AuthPageProps {
   onAuthenticated: (user: AuthUser) => void;
@@ -11,6 +12,8 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [targetLevel, setTargetLevel] = useState<CefrLevel>('B1-B2');
+  const [learningGoal, setLearningGoal] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -24,7 +27,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
         const user = loginUser({ email, password });
         onAuthenticated(user);
       } else {
-        signUpUser({ name, email, password });
+        signUpUser({ name, email, password, targetLevel, learningGoal });
         setPassword('');
         setShowPassword(false);
         setMode('login');
@@ -44,7 +47,12 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
               <Headphones className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-stone-900">FluentPulse AI</h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-bold tracking-tight text-stone-900">FluentPulse</h1>
+                <span className="rounded-md bg-[#3E2A19] px-1.5 py-0.5 text-[10px] font-bold text-[#F5EDE0]">
+                  AI
+                </span>
+              </div>
               <p className="text-xs text-stone-500">Spoken English Practice Studio</p>
             </div>
           </div>
@@ -140,6 +148,48 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
               </button>
             </div>
           </div>
+
+          {mode === 'signup' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-600">
+                  Target Level
+                </label>
+                <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#D8CEC0] bg-[#FAF7F2] p-1">
+                  {(['A1-A2', 'B1-B2', 'C1-C2'] as CefrLevel[]).map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setTargetLevel(lvl)}
+                      className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                        targetLevel === lvl
+                          ? 'bg-[#3E2A19] text-[#F5EDE0]'
+                          : 'text-stone-600 hover:text-stone-900'
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-600">
+                  Learning Goal
+                </label>
+                <div className="relative">
+                  <Target className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+                  <input
+                    type="text"
+                    value={learningGoal}
+                    onChange={(e) => setLearningGoal(e.target.value)}
+                    placeholder="e.g., Job Interview"
+                    className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF7F2] py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           {notice && (
             <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
