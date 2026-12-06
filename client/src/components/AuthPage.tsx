@@ -1,13 +1,16 @@
-import { ArrowRight, Eye, EyeOff, Headphones, Lock, Mail, Sparkles, Target, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Headphones, Lock, Mail, Moon, Sparkles, Sun, Target, User } from 'lucide-react';
 import { useState } from 'react';
 import { loginAsGuest, loginUser, signUpUser, type AuthUser } from '../services/auth';
+import type { ThemeMode } from '../services/theme';
 import type { CefrLevel } from '../types';
 
 interface AuthPageProps {
   onAuthenticated: (user: AuthUser) => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
-export function AuthPage({ onAuthenticated }: AuthPageProps) {
+export function AuthPage({ onAuthenticated, theme = 'light', onToggleTheme }: AuthPageProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,29 +42,40 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10 text-stone-900">
-      <div className="w-full max-w-md rounded-3xl border border-[#B89F80]/60 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-7 shadow-[0_20px_50px_rgba(62,42,25,0.12)] backdrop-blur-xl">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10 text-stone-900 dark:text-slate-100">
+      <div className="w-full max-w-md rounded-3xl border border-[#B89F80]/60 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-7 shadow-[0_20px_50px_rgba(62,42,25,0.12)] backdrop-blur-xl dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#141929] dark:to-[#0F1320] dark:shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4E3520] to-[#2B1C10] text-[#FAF5EC] shadow-md shadow-[#3E2A19]/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4E3520] to-[#2B1C10] text-[#FAF5EC] shadow-md shadow-[#3E2A19]/20 dark:from-cyan-400 dark:to-indigo-500 dark:text-slate-950">
               <Headphones className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-stone-900">FluentPulse</h1>
-                <span className="rounded-md bg-[#3E2A19] px-1.5 py-0.5 text-[10px] font-bold text-[#F5EDE0]">
+                <h1 className="text-lg font-bold tracking-tight text-stone-900 dark:text-slate-100">
+                  FluentPulse
+                </h1>
+                <span className="rounded-md bg-[#3E2A19] px-1.5 py-0.5 text-[10px] font-bold text-[#F5EDE0] dark:bg-cyan-400/15 dark:text-cyan-300 dark:ring-1 dark:ring-cyan-400/30">
                   AI
                 </span>
               </div>
-              <p className="text-xs text-stone-500">Spoken English Practice Studio</p>
+              <p className="text-xs text-stone-500 dark:text-slate-400">
+                Spoken English Practice Studio
+              </p>
             </div>
           </div>
-          <span className="rounded-full border border-[#DFD6C7] bg-[#F5EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-stone-700">
-            Beta
-          </span>
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label="Toggle theme"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CEC0] bg-[#FAF7F2] text-amber-700 transition hover:bg-[#EFE5D4] dark:border-cyan-400/25 dark:bg-[#181D30] dark:text-cyan-300 dark:hover:border-cyan-400/50"
+            >
+              {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+          )}
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E7DFD3] bg-[#FAF7F2] p-1">
+        <div className="mt-6 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E7DFD3] bg-[#FAF7F2] p-1 dark:border-white/10 dark:bg-[#0B0E18]">
           <button
             type="button"
             onClick={() => {
@@ -70,8 +84,8 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             }}
             className={`rounded-xl py-2 text-sm font-medium transition ${
               mode === 'login'
-                ? 'bg-stone-900 text-[#FAF7F2] shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-stone-900 text-[#FAF7F2] shadow-xs dark:bg-cyan-400/15 dark:text-cyan-300 dark:ring-1 dark:ring-cyan-400/35'
+                : 'text-stone-600 hover:text-stone-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             Sign In
@@ -84,8 +98,8 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             }}
             className={`rounded-xl py-2 text-sm font-medium transition ${
               mode === 'signup'
-                ? 'bg-stone-900 text-[#FAF7F2] shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-stone-900 text-[#FAF7F2] shadow-xs dark:bg-cyan-400/15 dark:text-cyan-300 dark:ring-1 dark:ring-cyan-400/35'
+                : 'text-stone-600 hover:text-stone-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             Create Account

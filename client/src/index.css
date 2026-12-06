@@ -1,4 +1,23 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+body {
+  background-color: #efe6d5;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(255, 250, 240, 0.9) 0px, transparent 50%),
+    radial-gradient(at 90% 15%, rgba(226, 200, 168, 0.45) 0px, transparent 45%),
+    radial-gradient(at 50% 95%, rgba(214, 193, 165, 0.4) 0px, transparent 55%);
+  transition: background-color 280ms ease, color 280ms ease;
+}
+
+html[data-theme="dark"] body {
+  background-color: #090b12;
+  color: #f1f5f9;
+  background-image:
+    radial-gradient(at 15% 10%, rgba(34, 211, 238, 0.08) 0px, transparent 48%),
+    radial-gradient(at 88% 18%, rgba(139, 92, 246, 0.09) 0px, transparent 45%),
+    radial-gradient(at 50% 92%, rgba(14, 165, 233, 0.05) 0px, transparent 55%);
+}
 
 @keyframes orb-breathe {
   0%, 100% {

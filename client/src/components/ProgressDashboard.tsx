@@ -26,30 +26,30 @@ export function ProgressDashboard({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-orange-50/80 to-[#F7F0E3] p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
+        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-orange-50/80 to-[#F7F0E3] p-4 shadow-xs dark:border-cyan-400/20 dark:from-[#181D30] dark:to-[#111524]">
+          <div className="flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-slate-400">
             <Flame className="h-4 w-4 text-orange-500" />
             Streak
           </div>
-          <div className="mt-2 text-2xl font-bold text-stone-900">{streak}d</div>
+          <div className="mt-2 text-2xl font-bold text-stone-900 dark:text-slate-100">{streak}d</div>
         </div>
-        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-sky-50/80 to-[#F7F0E3] p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
-            <Clock className="h-4 w-4 text-sky-600" />
+        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-sky-50/80 to-[#F7F0E3] p-4 shadow-xs dark:border-cyan-400/20 dark:from-[#181D30] dark:to-[#111524]">
+          <div className="flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-slate-400">
+            <Clock className="h-4 w-4 text-sky-600 dark:text-cyan-400" />
             Practice
           </div>
-          <div className="mt-2 text-2xl font-bold text-stone-900">{totalMinutes}m</div>
+          <div className="mt-2 text-2xl font-bold text-stone-900 dark:text-slate-100">{totalMinutes}m</div>
         </div>
-        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-amber-50/80 to-[#F7F0E3] p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
-            <Trophy className="h-4 w-4 text-amber-600" />
+        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-amber-50/80 to-[#F7F0E3] p-4 shadow-xs dark:border-cyan-400/20 dark:from-[#181D30] dark:to-[#111524]">
+          <div className="flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-slate-400">
+            <Trophy className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             Avg Score
           </div>
-          <div className="mt-2 text-2xl font-bold text-stone-900">{avgScore || '—'}</div>
+          <div className="mt-2 text-2xl font-bold text-stone-900 dark:text-slate-100">{avgScore || '—'}</div>
         </div>
       </div>
 
-      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
+      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#151A2B] dark:to-[#111524]">
         <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
           <Bookmark className="h-4 w-4 text-indigo-600" />
           Saved Vocabulary & Phrases ({savedPhrases.length})
@@ -83,7 +83,7 @@ export function ProgressDashboard({
         )}
       </section>
 
-      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
+      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#151A2B] dark:to-[#111524]">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
           Recent Sessions ({sessions.length})
         </h3>

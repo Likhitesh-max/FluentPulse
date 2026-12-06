@@ -781,15 +781,17 @@ function SessionShell({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] px-5 py-3.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] px-5 py-3.5 shadow-xs dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#151A2B] dark:to-[#111524]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-[11px] font-medium text-stone-700">
+            <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-[11px] font-medium text-stone-700 dark:bg-cyan-400/15 dark:text-cyan-300">
               {modeLabel}
             </span>
-            <span className="text-xs text-stone-500">{level}</span>
+            <span className="text-xs text-stone-500 dark:text-slate-400">{level}</span>
           </div>
-          <h2 className="mt-1 text-base font-semibold text-stone-900">{scenarioTitle}</h2>
+          <h2 className="mt-1 text-base font-semibold text-stone-900 dark:text-slate-100">
+            {scenarioTitle}
+          </h2>
         </div>
 
         <div className="flex items-center gap-2">
@@ -797,7 +799,7 @@ function SessionShell({
             <button
               type="button"
               onClick={onSwitchMode}
-              className="rounded-xl border border-[#DFD6C7] px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-stone-900 hover:text-stone-900"
+              className="rounded-xl border border-[#DFD6C7] px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-stone-900 hover:text-stone-900 dark:border-white/15 dark:text-slate-300 dark:hover:border-cyan-400/40 dark:hover:text-cyan-300"
             >
               {switchLabel}
             </button>
@@ -805,7 +807,7 @@ function SessionShell({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-xl border border-[#E7DFD3] px-3 py-1.5 text-xs font-medium text-stone-500 hover:bg-[#F3EDE2] hover:text-stone-900"
+            className="rounded-xl border border-[#E7DFD3] px-3 py-1.5 text-xs font-medium text-stone-500 hover:bg-[#F3EDE2] hover:text-stone-900 dark:border-white/15 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"
           >
             Back
           </button>
@@ -813,12 +815,12 @@ function SessionShell({
       </div>
 
       {/* Voice Orb Stage */}
-      <div className="flex flex-col items-center rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F5ECDD] p-6 shadow-[0_12px_36px_rgba(62,42,25,0.08)]">
+      <div className="flex flex-col items-center rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F5ECDD] p-6 shadow-[0_12px_36px_rgba(62,42,25,0.08)] dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#151A2B] dark:to-[#0E1220] dark:shadow-[0_0_32px_rgba(34,211,238,0.07)]">
         {voiceControl && <div className="mb-3 flex w-full justify-end">{voiceControl}</div>}
-        <div className="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-b from-[#121024] to-[#090814] px-10 py-5 shadow-inner">
+        <div className="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-b from-[#121024] to-[#090814] px-10 py-5 shadow-inner dark:ring-1 dark:ring-cyan-400/20">
           <VoiceOrbVisualizer state={orbState} getVolume={getVolume} size={176} />
         </div>
-        <p className="mt-3 text-sm font-medium text-stone-700">{statusText}</p>
+        <p className="mt-3 text-sm font-medium text-stone-700 dark:text-slate-300">{statusText}</p>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
           <button

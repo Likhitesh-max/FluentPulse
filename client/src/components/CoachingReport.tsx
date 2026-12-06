@@ -15,10 +15,10 @@ function ScoreCard({ label, value }: { label: string; value: number }) {
     value >= 80 ? 'bg-emerald-500' : value >= 65 ? 'bg-amber-500' : 'bg-rose-500';
 
   return (
-    <div className="rounded-2xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-4 text-center shadow-xs">
+    <div className="rounded-2xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-4 text-center shadow-xs dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#151A2B] dark:to-[#111524]">
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
-      <div className="mt-0.5 text-xs font-medium text-stone-600">{label}</div>
-      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E6DAC4]">
+      <div className="mt-0.5 text-xs font-medium text-stone-600 dark:text-slate-400">{label}</div>
+      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E6DAC4] dark:bg-white/10">
         <div
           className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
@@ -128,21 +128,25 @@ export function CoachingReport({
 }: CoachingReportProps) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#B89F80]/60 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-[0_8px_24px_rgba(62,42,25,0.06)] sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#B89F80]/60 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-[0_8px_24px_rgba(62,42,25,0.06)] sm:flex-row sm:items-center dark:border-cyan-400/20 dark:bg-gradient-to-b dark:from-[#151A2B] dark:to-[#111524]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-xs font-medium text-stone-700">
+            <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-xs font-medium text-stone-700 dark:bg-cyan-400/15 dark:text-cyan-300">
               {report.mode === 'live' ? 'AI Coach Analysis' : 'Demo Analysis'}
             </span>
-            <span className="text-xs text-stone-500">{scenarioTitle}</span>
+            <span className="text-xs text-stone-500 dark:text-slate-400">{scenarioTitle}</span>
           </div>
-          <h2 className="mt-2 text-xl font-bold text-stone-900">Session Coaching Report</h2>
-          <p className="mt-1 text-sm text-stone-600">{report.summary}</p>
+          <h2 className="mt-2 text-xl font-bold text-stone-900 dark:text-slate-100">
+            Session Coaching Report
+          </h2>
+          <p className="mt-1 text-sm text-stone-600 dark:text-slate-300">{report.summary}</p>
         </div>
 
-        <div className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-[#DFD6C7] bg-[#F5EFE6] px-6 py-4">
-          <div className="text-3xl font-extrabold text-stone-900">{report.overallScore}</div>
-          <div className="text-xs font-medium text-stone-500">Overall Score</div>
+        <div className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-[#DFD6C7] bg-[#F5EFE6] px-6 py-4 dark:border-cyan-400/30 dark:bg-[#0D101B]">
+          <div className="text-3xl font-extrabold text-stone-900 dark:text-cyan-300">
+            {report.overallScore}
+          </div>
+          <div className="text-xs font-medium text-stone-500 dark:text-slate-400">Overall Score</div>
         </div>
       </div>
 
