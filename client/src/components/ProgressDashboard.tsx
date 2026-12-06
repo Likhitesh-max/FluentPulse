@@ -26,22 +26,22 @@ export function ProgressDashboard({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs text-stone-600">
+        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-orange-50/80 to-[#F7F0E3] p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
             <Flame className="h-4 w-4 text-orange-500" />
             Streak
           </div>
           <div className="mt-2 text-2xl font-bold text-stone-900">{streak}d</div>
         </div>
-        <div className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs text-stone-600">
+        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-sky-50/80 to-[#F7F0E3] p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
             <Clock className="h-4 w-4 text-sky-600" />
             Practice
           </div>
           <div className="mt-2 text-2xl font-bold text-stone-900">{totalMinutes}m</div>
         </div>
-        <div className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-4 shadow-xs">
-          <div className="flex items-center gap-2 text-xs text-stone-600">
+        <div className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-br from-amber-50/80 to-[#F7F0E3] p-4 shadow-xs">
+          <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
             <Trophy className="h-4 w-4 text-amber-600" />
             Avg Score
           </div>
@@ -49,7 +49,7 @@ export function ProgressDashboard({
         </div>
       </div>
 
-      <section className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs">
+      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
         <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
           <Bookmark className="h-4 w-4 text-indigo-600" />
           Saved Vocabulary & Phrases ({savedPhrases.length})
@@ -83,7 +83,7 @@ export function ProgressDashboard({
         )}
       </section>
 
-      <section className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs">
+      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
           Recent Sessions ({sessions.length})
         </h3>

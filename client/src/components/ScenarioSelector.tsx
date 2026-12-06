@@ -20,6 +20,33 @@ const ICONS: Record<string, typeof Coffee> = {
   Sparkles,
 };
 
+const CATEGORY_STYLES: Record<string, { iconBg: string; badge: string }> = {
+  Everyday: {
+    iconBg: 'bg-amber-100 text-amber-800 border border-amber-200/80',
+    badge: 'bg-amber-50 text-amber-800 border border-amber-200/70',
+  },
+  Career: {
+    iconBg: 'bg-indigo-100 text-indigo-800 border border-indigo-200/80',
+    badge: 'bg-indigo-50 text-indigo-800 border border-indigo-200/70',
+  },
+  Travel: {
+    iconBg: 'bg-sky-100 text-sky-800 border border-sky-200/80',
+    badge: 'bg-sky-50 text-sky-800 border border-sky-200/70',
+  },
+  'Exam Prep': {
+    iconBg: 'bg-emerald-100 text-emerald-800 border border-emerald-200/80',
+    badge: 'bg-emerald-50 text-emerald-800 border border-emerald-200/70',
+  },
+  Workplace: {
+    iconBg: 'bg-violet-100 text-violet-800 border border-violet-200/80',
+    badge: 'bg-violet-50 text-violet-800 border border-violet-200/70',
+  },
+  Custom: {
+    iconBg: 'bg-rose-100 text-rose-800 border border-rose-200/80',
+    badge: 'bg-rose-50 text-rose-800 border border-rose-200/70',
+  },
+};
+
 interface ScenarioSelectorProps {
   selectedScenario: Scenario;
   selectedLevel: CefrLevel;
@@ -39,11 +66,16 @@ export function ScenarioSelector({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-          1. Target Proficiency
-        </h2>
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F8F2E6] p-5 shadow-[0_8px_24px_rgba(62,42,25,0.05)]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#6E4F33]">
+            1. Target Proficiency
+          </h2>
+          <span className="text-[11px] font-medium text-stone-500">
+            Controls AI sentence fluency
+          </span>
+        </div>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {CEFR_LEVELS.map((lvl) => {
             const active = selectedLevel === lvl.value;
             return (
@@ -51,14 +83,20 @@ export function ScenarioSelector({
                 key={lvl.value}
                 type="button"
                 onClick={() => onSelectLevel(lvl.value)}
-                className={`rounded-2xl border p-3.5 text-left transition ${
+                className={`rounded-2xl border p-3.5 text-left transition-all ${
                   active
-                    ? 'border-stone-900 bg-[#F5EFE6] text-stone-900 ring-1 ring-stone-900/10'
-                    : 'border-[#EAE2D6] bg-[#FCFBF8] text-stone-700 hover:border-stone-400'
+                    ? 'border-[#4E3520] bg-gradient-to-br from-[#4E3520] to-[#2E1E10] text-[#FAF5EC] shadow-md shadow-[#3E2A19]/15'
+                    : 'border-[#DFD4C3] bg-white/80 text-stone-800 hover:border-[#8C6D46] hover:bg-white'
                 }`}
               >
                 <div className="text-sm font-semibold">{lvl.label}</div>
-                <div className="mt-0.5 text-xs text-stone-500">{lvl.subtitle}</div>
+                <div
+                  className={`mt-0.5 text-xs ${
+                    active ? 'text-[#E5D7C0]' : 'text-stone-500'
+                  }`}
+                >
+                  {lvl.subtitle}
+                </div>
               </button>
             );
           })}
@@ -67,43 +105,47 @@ export function ScenarioSelector({
 
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#6E4F33]">
             2. Choose a Practice Scenario
           </h2>
-          <span className="text-xs text-stone-400">{SCENARIOS.length} scenarios</span>
+          <span className="rounded-full bg-[#E5D7C0]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#4E3520]">
+            {SCENARIOS.length} scenarios
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {SCENARIOS.map((scenario) => {
             const Icon = ICONS[scenario.icon] || Sparkles;
             const active = selectedScenario.id === scenario.id;
+            const style = CATEGORY_STYLES[scenario.category] || CATEGORY_STYLES.Everyday;
+
             return (
               <button
                 key={scenario.id}
                 type="button"
                 onClick={() => onSelectScenario(scenario)}
-                className={`flex flex-col justify-between rounded-3xl border-2 p-4 text-left transition ${
+                className={`group flex flex-col justify-between rounded-3xl border p-4.5 text-left transition-all duration-200 ${
                   active
-                    ? 'border-[#4A321F] bg-[#FBF7F0] shadow-sm ring-1 ring-[#4A321F]/20'
-                    : 'border-[#8D6C4C] bg-[#F6EFE2] hover:border-[#4A321F] hover:bg-[#FBF7F0]'
+                    ? 'border-[#4E3520] bg-gradient-to-b from-[#FFFDF9] to-[#F5ECDD] shadow-[0_12px_28px_rgba(62,42,25,0.12)] ring-1 ring-[#4E3520]/20 -translate-y-0.5'
+                    : 'border-[#C9B79E]/70 bg-gradient-to-b from-[#FFFDF9]/95 to-[#F7F0E4]/90 hover:-translate-y-0.5 hover:border-[#7A593A] hover:shadow-md'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <span
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${
-                        active
-                          ? 'bg-stone-900 text-[#FAF7F2]'
-                          : 'bg-[#F3EDE2] text-stone-700'
-                      }`}
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl transition-transform group-hover:scale-105 ${style.iconBg}`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4.5 w-4.5" />
                     </span>
-                    <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-[11px] font-medium text-stone-600">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
+                    >
                       {scenario.category}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-base font-semibold text-stone-900">{scenario.title}</h3>
+                  <h3 className="mt-3.5 text-base font-semibold tracking-tight text-stone-900">
+                    {scenario.title}
+                  </h3>
                   <p className="mt-1 text-xs leading-relaxed text-stone-500">
                     {scenario.description}
                   </p>
@@ -114,8 +156,8 @@ export function ScenarioSelector({
         </div>
 
         {selectedScenario.id === 'custom-topic' && (
-          <div className="rounded-3xl border border-[#E7DFD3] bg-white p-4 shadow-xs">
-            <label htmlFor="custom-topic-input" className="block text-xs font-medium text-stone-600">
+          <div className="rounded-3xl border border-[#B89F80]/60 bg-[#FFFDF9] p-4 shadow-xs">
+            <label htmlFor="custom-topic-input" className="block text-xs font-semibold text-[#4E3520]">
               Custom Topic (optional)
             </label>
             <input
@@ -124,25 +166,25 @@ export function ScenarioSelector({
               value={customTopic}
               onChange={(e) => setCustomTopic(e.target.value)}
               placeholder="e.g., Explaining my final-year AI project to a recruiter"
-              className="mt-2 w-full rounded-xl border border-[#DFD6C7] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-[#C9B79E] bg-[#FAF5EC] px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#4E3520] focus:outline-none"
             />
           </div>
         )}
       </section>
 
-      <div className="flex flex-col items-stretch justify-between gap-3 rounded-3xl border-2 border-[#6E4F33] bg-[#E5D7C0] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-stretch justify-between gap-4 rounded-3xl border border-[#8C6D46]/60 bg-gradient-to-r from-[#4E3520] via-[#3E2A19] to-[#2B1C10] p-5 text-[#FAF5EC] shadow-[0_12px_32px_rgba(43,28,16,0.22)] sm:flex-row sm:items-center">
         <div>
-          <div className="text-sm font-semibold text-stone-900">
+          <div className="text-sm font-semibold">
             Ready: {selectedScenario.title} ({selectedLevel})
           </div>
-          <div className="text-xs text-stone-600">
-            Speak naturally — hear Fish Audio replies and get AI coaching afterward.
+          <div className="mt-0.5 text-xs text-[#DFD0BA]">
+            Speak naturally at 1.0x pace — get real-time Fish Audio replies and AI coaching.
           </div>
         </div>
         <button
           type="button"
           onClick={() => onStartSession(customTopic.trim() || undefined)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm transition hover:bg-stone-800 active:scale-[0.99]"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#FAF5EC] px-5 py-3 text-sm font-bold text-[#2B1C10] shadow-md transition hover:bg-white active:scale-[0.98]"
         >
           <Play className="h-4 w-4 fill-current" />
           Start Practice Session

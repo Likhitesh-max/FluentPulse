@@ -781,7 +781,7 @@ function SessionShell({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] px-5 py-3.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] px-5 py-3.5 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-[11px] font-medium text-stone-700">
@@ -813,7 +813,7 @@ function SessionShell({
       </div>
 
       {/* Voice Orb Stage */}
-      <div className="flex flex-col items-center rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-6 shadow-xs">
+      <div className="flex flex-col items-center rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F5ECDD] p-6 shadow-[0_12px_36px_rgba(62,42,25,0.08)]">
         {voiceControl && <div className="mb-3 flex w-full justify-end">{voiceControl}</div>}
         <div className="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-b from-[#121024] to-[#090814] px-10 py-5 shadow-inner">
           <VoiceOrbVisualizer state={orbState} getVolume={getVolume} size={176} />

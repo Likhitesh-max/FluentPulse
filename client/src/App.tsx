@@ -198,19 +198,19 @@ export function App() {
         : 'Demo Coach (Offline)';
 
   return (
-    <div className="min-h-screen bg-[#E6DAC4] text-stone-900">
+    <div className="min-h-screen text-stone-900">
       {/* Floating Pill Navbar inside a half-blurred rounded outer bar */}
       <header className="sticky top-0 z-30 px-4 pt-4">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-[2rem] border-2 border-[#6E4F33]/70 bg-[#EDE2CF]/55 px-3.5 py-2 shadow-md backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-[2rem] border border-[#B89F80]/60 bg-[#FAF4E8]/65 px-3.5 py-2 shadow-[0_8px_32px_rgba(62,42,25,0.08)] backdrop-blur-xl">
           {/* Brand Pill */}
-          <div className="flex items-center gap-2 rounded-full border-2 border-[#6E4F33] bg-[#F5EDE0]/95 px-3.5 py-1.5 shadow-sm backdrop-blur-xl">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3E2A19] text-[#F5EDE0]">
+          <div className="flex items-center gap-2 rounded-full border border-[#C9B79E]/70 bg-white/85 px-3.5 py-1.5 shadow-xs">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#4E3520] to-[#2B1C10] text-[#FAF5EC]">
               <Headphones className="h-3.5 w-3.5" />
             </div>
             <span className="text-sm font-semibold tracking-tight text-[#2B1C10]">
               FluentPulse
             </span>
-            <span className="rounded-md bg-[#3E2A19] px-1.5 py-0.5 text-[10px] font-bold text-[#F5EDE0]">
+            <span className="rounded-md bg-gradient-to-r from-[#4E3520] to-[#2B1C10] px-1.5 py-0.5 text-[10px] font-bold text-[#FAF5EC]">
               AI
             </span>
           </div>
@@ -218,7 +218,7 @@ export function App() {
           {/* Center Navigation Pill */}
           <nav
             aria-label="Primary"
-            className="flex items-center gap-1 rounded-full border-2 border-[#6E4F33] bg-[#F5EDE0]/95 p-1.5 shadow-sm backdrop-blur-xl"
+            className="flex items-center gap-1 rounded-full border border-[#C9B79E]/70 bg-white/85 p-1.5 shadow-xs"
           >
             <button
               type="button"
@@ -384,7 +384,7 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-6">
-        <div className="rounded-[2rem] border-2 border-[#6E4F33] bg-[#EFE5D4]/90 p-4 shadow-md sm:p-6">
+        <div className="rounded-[2rem] border border-[#B89F80]/55 bg-[#FAF4E8]/75 p-4 shadow-[0_16px_48px_rgba(62,42,25,0.07)] backdrop-blur-sm sm:p-6">
           {tab === 'progress' ? (
             <ProgressDashboard
               sessions={sessions}

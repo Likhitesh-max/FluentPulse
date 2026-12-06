@@ -11,11 +11,19 @@ interface CoachingReportProps {
 function ScoreCard({ label, value }: { label: string; value: number }) {
   const color =
     value >= 80 ? 'text-emerald-700' : value >= 65 ? 'text-amber-700' : 'text-rose-700';
+  const barColor =
+    value >= 80 ? 'bg-emerald-500' : value >= 65 ? 'bg-amber-500' : 'bg-rose-500';
 
   return (
-    <div className="rounded-2xl border-2 border-[#7A593A] bg-[#F7F1E6] p-3.5 text-center">
+    <div className="rounded-2xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-4 text-center shadow-xs">
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
-      <div className="mt-0.5 text-xs text-stone-600">{label}</div>
+      <div className="mt-0.5 text-xs font-medium text-stone-600">{label}</div>
+      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E6DAC4]">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+          style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
+        />
+      </div>
     </div>
   );
 }
@@ -120,7 +128,7 @@ export function CoachingReport({
 }: CoachingReportProps) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#B89F80]/60 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-[0_8px_24px_rgba(62,42,25,0.06)] sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-[#F3EDE2] px-2.5 py-0.5 text-xs font-medium text-stone-700">
@@ -145,7 +153,7 @@ export function CoachingReport({
       </div>
 
       {report.corrections.length > 0 && (
-        <section className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs">
+        <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
             Grammar & Phrasing Corrections
           </h3>
@@ -168,7 +176,7 @@ export function CoachingReport({
       )}
 
       {report.upgradedPhrases.length > 0 && (
-        <section className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs">
+        <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
           <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
             <Sparkles className="h-4 w-4 text-amber-600" />
             Natural Phrase Upgrades
@@ -200,7 +208,7 @@ export function CoachingReport({
         </section>
       )}
 
-      <section className="rounded-3xl border-2 border-[#7A593A] bg-[#F7F1E6] p-5 shadow-xs">
+      <section className="rounded-3xl border border-[#B89F80]/55 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-5 shadow-xs">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
           Next Practice Steps
         </h3>

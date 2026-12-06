@@ -39,11 +39,11 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#E6DAC4] px-4 py-10 text-stone-900">
-      <div className="w-full max-w-md rounded-3xl border-2 border-[#6E4F33] bg-[#F6EFE3] p-7 shadow-lg shadow-[#3E2A19]/10">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10 text-stone-900">
+      <div className="w-full max-w-md rounded-3xl border border-[#B89F80]/60 bg-gradient-to-b from-[#FFFDF9] to-[#F7F0E3] p-7 shadow-[0_20px_50px_rgba(62,42,25,0.12)] backdrop-blur-xl">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-stone-900 text-[#FAF7F2]">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4E3520] to-[#2B1C10] text-[#FAF5EC] shadow-md shadow-[#3E2A19]/20">
               <Headphones className="h-5 w-5" />
             </div>
             <div>
